@@ -1,0 +1,2 @@
+import { Card, Skeleton } from "@/components/ui/primitives";
+export default function Loading(){return <div className="bg-slate-50 p-5 dark:bg-[#071521]"><div className="mx-auto max-w-[1500px]"><Skeleton className="h-7 w-60"/><div className="mt-4 grid gap-3 xl:grid-cols-[1fr_300px]"><Card className="p-5"><Skeleton className="h-[520px] w-full"/></Card><div className="space-y-3"><Card className="p-4"><Skeleton className="h-40"/></Card><Card className="p-4"><Skeleton className="h-48"/></Card></div></div></div></div>}

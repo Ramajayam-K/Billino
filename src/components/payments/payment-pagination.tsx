@@ -1,0 +1,6 @@
+import Link from "next/link";
+export function PaymentPagination({ page, pageSize, count, totalPages, params }: { page: number; pageSize: number; count: number; totalPages: number; params: Record<string, string | undefined> }) {
+  function href(nextPage: number) { const s = new URLSearchParams(); Object.entries(params).forEach(([k,v]) => v && s.set(k,v)); s.set("page", String(nextPage)); return `/payments?${s}`; }
+  const start = count ? (page - 1) * pageSize + 1 : 0, end = Math.min(page * pageSize, count);
+  return <div className="flex flex-col gap-3 border-t border-slate-200 px-3 py-3 text-[10px] text-slate-400 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between"><span>Showing {start} to {end} of {count} payments</span><div className="flex items-center gap-1"><Link aria-disabled={page <= 1} href={page > 1 ? href(page-1) : "#"} className="rounded border border-slate-200 px-2 py-1 dark:border-slate-700">‹</Link><span className="rounded bg-indigo-600 px-2 py-1 text-white">{page}</span><span>of {totalPages}</span><Link aria-disabled={page >= totalPages} href={page < totalPages ? href(page+1) : "#"} className="rounded border border-slate-200 px-2 py-1 dark:border-slate-700">›</Link></div></div>;
+}

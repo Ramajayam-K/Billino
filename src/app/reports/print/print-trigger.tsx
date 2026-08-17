@@ -1,0 +1,1 @@
+"use client";import { useEffect } from "react";export function PrintTrigger(){useEffect(()=>{const t=setTimeout(()=>window.print(),250);return()=>clearTimeout(t)},[]);return <button onClick={()=>window.print()} style={{float:"right",padding:"8px 14px"}}>Print</button>}

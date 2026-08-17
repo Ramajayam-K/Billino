@@ -1,0 +1,2 @@
+import type { ReportSummaryMetric } from "@/types/dashboard-reports";import { ReportCard,formatMoney } from "./report-ui";
+export function ReportSummary({items}:{items:ReportSummaryMetric[]}){return <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{items.map(x=><ReportCard key={x.key} className="p-4"><p className="text-[10px] text-slate-400">{x.label}</p><p className="mt-1 text-lg font-semibold">{x.kind==="money"?formatMoney(x.value):x.kind==="percent"?`${x.value.toFixed(2)}%`:x.value.toLocaleString("en-IN")}</p></ReportCard>)}</div>}

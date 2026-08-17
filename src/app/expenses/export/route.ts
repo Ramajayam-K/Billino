@@ -1,0 +1,5 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getExpenseList } from "@/services/expenses/queries";
+import type { ExpensePaymentMethod, ExpensePeriod } from "@/types/expense";
+function csv(value:unknown){const text=String(value??"");return `"${text.replace(/"/g,'""')}"`}
+export async function GET(req:NextRequest){const p=req.nextUrl.searchParams;const list=await getExpenseList({query:p.get("query")??undefined,categoryId:p.get("category")??undefined,paymentMethod:(p.get("method") as ExpensePaymentMethod)||"all",period:(p.get("period") as ExpensePeriod)||"month",dateFrom:p.get("from")??undefined,dateTo:p.get("to")??undefined,page:1,pageSize:100});const rows=["Date,Expense,Category,Payment Mode,Amount,Created By,Reference",...list.expenses.map(e=>[csv(e.expense_date),csv(e.title),csv(e.category_name),csv(e.payment_method),csv(e.amount),csv(e.created_by_name),csv(e.reference_number)].join(","))];return new NextResponse(rows.join("\n"),{headers:{"content-type":"text/csv; charset=utf-8","content-disposition":`attachment; filename="billnivo-expenses.csv"`}})}

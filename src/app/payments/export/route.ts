@@ -1,0 +1,5 @@
+import { NextRequest } from "next/server";
+import { getPaymentList } from "@/services/payments/queries";
+import type { PaymentDisplayStatus, PaymentMethod } from "@/types/payment";
+function csv(value: unknown){const s=String(value??"");return `"${s.replaceAll('"','""')}"`;}
+export async function GET(request:NextRequest){const p=request.nextUrl.searchParams;const list=await getPaymentList({query:p.get("query")??undefined,status:(p.get("status")??"all") as PaymentDisplayStatus|"all",method:(p.get("method")??"all") as PaymentMethod|"all",dateFrom:p.get("from")??undefined,dateTo:p.get("to")??undefined,cashierId:p.get("cashier")??undefined,page:1,pageSize:100});const rows=[["Date","Payment ID","Invoice","Customer","Method","Amount","Status","Cashier","Reference"],...list.payments.map(x=>[x.payment_date,x.payment_number,x.invoice_number,x.customer_name,x.payment_method,x.amount,x.display_status,x.cashier_name,x.reference_number])];const body=rows.map(r=>r.map(csv).join(",")).join("\r\n");return new Response(body,{headers:{"content-type":"text/csv; charset=utf-8","content-disposition":"attachment; filename=payments.csv"}});}

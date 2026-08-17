@@ -1,0 +1,2 @@
+import { Card, Skeleton } from "@/components/ui/primitives";
+export default function Loading(){return <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50 p-5 dark:bg-[#071521]"><div className="mx-auto max-w-[1500px]"><Skeleton className="h-6 w-32"/><Skeleton className="mt-2 h-3 w-72"/><Card className="mt-4 p-4"><Skeleton className="h-9 w-full"/><div className="mt-4 space-y-2">{Array.from({length:8}).map((_,i)=><Skeleton key={i} className="h-12 w-full"/>)}</div></Card></div></div>}

@@ -1,0 +1,2 @@
+import { Skeleton } from "@/components/ui/primitives";
+export default function Loading() { return <div className="space-y-4 p-4 sm:p-6"><div className="flex justify-between"><div><Skeleton className="h-6 w-40"/><Skeleton className="mt-2 h-3 w-72"/></div><Skeleton className="h-9 w-24"/></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-xl"/>)}</div><Skeleton className="h-14 rounded-xl"/><Skeleton className="h-[420px] rounded-xl"/></div>; }

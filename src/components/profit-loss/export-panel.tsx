@@ -1,0 +1,13 @@
+"use client";
+
+import { Download, FileSpreadsheet, FileText, Printer, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+
+export function ExportPanel() {
+  const [open, setOpen] = useState(false);
+  const params = useSearchParams();
+  const qs = params.toString();
+  const suffix = qs ? `?${qs}` : "";
+  return <><div className="flex flex-wrap gap-2"><button onClick={() => setOpen(true)} className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-[10px] font-medium dark:border-slate-700 dark:bg-slate-900"><Download className="size-3.5"/>Export</button><a href={`/profit-loss/print${suffix}`} target="_blank" className="inline-flex h-8 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-[10px] font-medium dark:border-slate-700 dark:bg-slate-900"><Printer className="size-3.5"/>Print</a></div>{open && <><button aria-label="Close export" className="fixed inset-0 z-40 bg-slate-950/35" onClick={() => setOpen(false)} /><aside className="fixed inset-y-0 right-0 z-50 w-full max-w-sm overflow-y-auto border-l border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-[#0b1b28]"><div className="flex items-center justify-between"><h2 className="text-base font-semibold">Export Profit & Loss</h2><button onClick={() => setOpen(false)}><X className="size-4"/></button></div><p className="mt-1 text-[10px] text-slate-400">Export the currently selected date range and branch.</p><div className="mt-5 space-y-2"><a href={`/profit-loss/export/pdf${suffix}`} className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><FileText className="size-5 text-rose-500"/><div><p className="font-medium">Export as PDF</p><p className="text-[10px] text-slate-400">Printable financial summary</p></div></a><a href={`/profit-loss/export/excel${suffix}`} className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><FileSpreadsheet className="size-5 text-emerald-600"/><div><p className="font-medium">Export as Excel</p><p className="text-[10px] text-slate-400">SpreadsheetML workbook</p></div></a><a href={`/profit-loss/print${suffix}`} target="_blank" className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"><Printer className="size-5 text-indigo-500"/><div><p className="font-medium">Print Report</p><p className="text-[10px] text-slate-400">Browser print preview</p></div></a></div></aside></>}</>;
+}

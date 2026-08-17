@@ -1,0 +1,24 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { CheckCircle2, FileText, Link2, LoaderCircle, MessageCircle, X } from "lucide-react";
+import { Button, Field, Input, Textarea } from "@/components/ui/primitives";
+import { sendInvoiceWhatsAppAction } from "@/services/invoices/mutations";
+import type { InvoiceDetail } from "@/types/invoice-delivery";
+import { useBillnivo } from "@/providers/billnivo-provider";
+
+export function WhatsAppDialog({ invoice, open, onClose }: { invoice:InvoiceDetail; open:boolean; onClose:()=>void }) {
+  const defaultMessage=useMemo(()=>`Thank you for shopping with ${invoice.shop.name}. Your invoice ${invoice.invoice_number} for ${new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(Number(invoice.total_amount))} is ready.`,[invoice]);
+  const [mobile,setMobile]=useState(invoice.customer?.mobile??"");
+  const [message,setMessage]=useState(defaultMessage);
+  const [sendLink,setSendLink]=useState(true);
+  const [attachPdf,setAttachPdf]=useState(true);
+  const [sending,setSending]=useState(false);
+  const [errors,setErrors]=useState<Record<string,string>>({});
+  const { addToast }=useBillnivo();
+  if(!open)return null;
+
+  async function submit(){setSending(true);setErrors({});const result=await sendInvoiceWhatsAppAction({invoiceId:invoice.id,mobile,message,sendLink,attachPdf});if(!result.ok){setErrors(result.fieldErrors??{});addToast("WhatsApp failed","error",result.message);setSending(false);return;}addToast("WhatsApp sent successfully","success",`Invoice sent to ${mobile}.`);setSending(false);onClose();window.location.reload();}
+
+  return <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/45 p-3"><div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-[#0b1d2a]"><div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700"><div><h2 className="text-sm font-semibold">WhatsApp Invoice</h2><p className="text-[10px] text-slate-400">Send a secure invoice link and optional PDF through WhatsApp Business.</p></div><button onClick={onClose}><X className="size-4"/></button></div><div className="space-y-4 p-4"><Field label="Customer Mobile" required error={errors.mobile}><Input value={mobile} onChange={e=>setMobile(e.target.value)} placeholder="+91 98765 43210"/></Field><Field label="Message Preview" required error={errors.message}><Textarea rows={5} value={message} maxLength={1000} onChange={e=>setMessage(e.target.value)}/><div className="mt-1 text-right text-[9px] text-slate-400">{message.length}/1000</div></Field><div><p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">Delivery options</p><label className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 p-3 dark:border-slate-700"><span className="flex items-center gap-2"><Link2 className="size-4 text-indigo-500"/><span><span className="block text-xs font-medium">Send as Link</span><span className="block text-[10px] text-slate-400">Customer receives a secure 7-day invoice link.</span></span></span><input type="checkbox" checked={sendLink} onChange={e=>setSendLink(e.target.checked)} className="size-4 accent-indigo-600"/></label><label className="mt-2 flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 p-3 dark:border-slate-700"><span className="flex items-center gap-2"><FileText className="size-4 text-indigo-500"/><span><span className="block text-xs font-medium">Attach PDF</span><span className="block text-[10px] text-slate-400">WhatsApp receives the invoice PDF from a secure temporary URL.</span></span></span><input type="checkbox" checked={attachPdf} onChange={e=>setAttachPdf(e.target.checked)} className="size-4 accent-indigo-600"/></label>{errors.delivery&&<p className="mt-1 text-[10px] text-rose-500">{errors.delivery}</p>}</div>{sending?<div className="flex items-center gap-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-indigo-700 dark:border-indigo-500/20 dark:bg-indigo-500/10 dark:text-indigo-300"><LoaderCircle className="size-4 animate-spin"/><div><p className="text-xs font-semibold">WhatsApp sending...</p><p className="text-[10px] opacity-80">Please wait while Billnivo contacts the configured provider.</p></div></div>:<div className="flex items-center gap-2 rounded-lg bg-emerald-50 p-3 text-[10px] text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"><CheckCircle2 className="size-4"/>Invoice content is ready to send.</div>}</div><div className="flex justify-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700"><Button variant="secondary" onClick={onClose} disabled={sending}>Cancel</Button><Button onClick={submit} loading={sending}><MessageCircle className="size-4"/>Send Invoice</Button></div></div></div>;
+}
