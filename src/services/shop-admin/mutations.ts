@@ -12,10 +12,10 @@ function permissionsToJson(permissions: PermissionValue[]) {
     permissions.map((item) => [
       item.key,
       {
-        view: item.view,
-        create: item.create,
-        update: item.update,
-        delete: item.delete,
+        view: item.canView,
+        create: item.canCreate,
+        update: item.canUpdate,
+        delete: item.canDelete,
       },
     ]),
   );

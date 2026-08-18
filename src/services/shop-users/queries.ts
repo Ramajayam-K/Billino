@@ -19,7 +19,11 @@ interface BranchJoin {
 
 interface PermissionJoin {
   permission_key: PermissionValue["key"];
-  enabled: boolean;
+  enabled: boolean | null;
+  can_view: boolean | null;
+  can_create: boolean | null;
+  can_update: boolean | null;
+  can_delete: boolean | null;
 }
 
 interface StaffDbRow {
@@ -47,7 +51,11 @@ function mapStaff(row: StaffDbRow): StaffUser {
   const permissions = normalizePermissions(
     (row.shop_user_permissions ?? []).map((item) => ({
       key: item.permission_key,
-      enabled: item.enabled,
+      enabled: Boolean(item.enabled),
+      canView: Boolean(item.can_view),
+      canCreate: Boolean(item.can_create),
+      canUpdate: Boolean(item.can_update),
+      canDelete: Boolean(item.can_delete),
     })),
   );
 
@@ -162,7 +170,7 @@ export async function getStaffList(filters: StaffFilters = {}): Promise<StaffLis
   let query = supabase
     .from("shop_users")
     .select(
-      "id,user_id,full_name,mobile,email,role,branch_id,is_active,last_login_at,access_type,branches!shop_users_branch_id_fkey(name),shop_user_permissions(permission_key,enabled)",
+      "id,user_id,full_name,mobile,email,role,branch_id,is_active,last_login_at,access_type,branches!shop_users_branch_id_fkey(name),shop_user_permissions(permission_key,enabled,can_view,can_create,can_update,can_delete)",
       { count: "exact" },
     )
     .eq("shop_id", context.shopId)
@@ -204,7 +212,7 @@ export async function getStaffUser(id: string): Promise<StaffUser> {
   const { data, error } = await supabase
     .from("shop_users")
     .select(
-      "id,user_id,full_name,mobile,email,role,branch_id,is_active,last_login_at,access_type,branches!shop_users_branch_id_fkey(name),shop_user_permissions(permission_key,enabled)",
+      "id,user_id,full_name,mobile,email,role,branch_id,is_active,last_login_at,access_type,branches!shop_users_branch_id_fkey(name),shop_user_permissions(permission_key,enabled,can_view,can_create,can_update,can_delete)",
     )
     .eq("shop_id", context.shopId)
     .eq("id", id)

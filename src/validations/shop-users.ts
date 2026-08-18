@@ -25,6 +25,9 @@ export const PERMISSION_OPTIONS: Array<{ key: PermissionKey; label: string }> = 
   { key: "profit", label: "Profit" },
   { key: "reports", label: "Reports" },
   { key: "settings", label: "Settings" },
+  { key: "shops", label: "Shops" },
+  { key: "users", label: "Users" },
+  { key: "branches", label: "Branches" },
 ];
 
 const roleDefaults: Record<ShopRole, PermissionKey[]> = {
@@ -47,12 +50,12 @@ const roleDefaults: Record<ShopRole, PermissionKey[]> = {
 
 export function permissionsForRole(role: ShopRole): PermissionValue[] {
   const enabled = new Set(roleDefaults[role]);
-  return PERMISSION_OPTIONS.map(({ key }) => ({ key, enabled: enabled.has(key) }));
+  return PERMISSION_OPTIONS.map(({ key }) => { const on = enabled.has(key); return { key, enabled: on, canView: on, canCreate: on, canUpdate: on, canDelete: on }; });
 }
 
 export function normalizePermissions(values: PermissionValue[]): PermissionValue[] {
-  const current = new Map(values.map((item) => [item.key, Boolean(item.enabled)]));
-  return PERMISSION_OPTIONS.map(({ key }) => ({ key, enabled: current.get(key) ?? false }));
+  const current = new Map(values.map((item) => [item.key, item]));
+  return PERMISSION_OPTIONS.map(({ key }) => { const value = current.get(key); const enabled = Boolean(value?.enabled); return { key, enabled, canView: enabled && Boolean(value?.canView ?? enabled), canCreate: enabled && Boolean(value?.canCreate ?? enabled), canUpdate: enabled && Boolean(value?.canUpdate ?? enabled), canDelete: enabled && Boolean(value?.canDelete ?? enabled) }; });
 }
 
 export function validateStaffInput(input: StaffFormInput, creating: boolean) {

@@ -102,7 +102,7 @@ export async function createShopAction(values: ShopFormValues, logo?: File | nul
     const uploaded = await uploadLogo(data.id, logo);
     if (!uploaded.ok) {
       await supabase.from("shops").delete().eq("id", data.id);
-      return uploaded;
+      return { ok: false, message: uploaded.message, fieldErrors: uploaded.fieldErrors };
     }
     const { error: logoUpdateError } = await supabase
       .from("shops")
@@ -127,7 +127,7 @@ export async function updateShopAction(id: string, values: ShopFormValues, logo?
   let logoUrl = normalized.existingLogoUrl || null;
   if (logo && logo.size > 0) {
     const uploaded = await uploadLogo(id, logo);
-    if (!uploaded.ok) return uploaded;
+    if (!uploaded.ok) return { ok: false, message: uploaded.message, fieldErrors: uploaded.fieldErrors };
     logoUrl = uploaded.data?.logoUrl ?? null;
   }
 

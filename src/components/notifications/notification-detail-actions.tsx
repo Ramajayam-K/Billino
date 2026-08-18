@@ -30,6 +30,8 @@ export function NotificationDetailActions({
   const { addToast } =
     useBillnivo();
 
+  const confirm = useConfirm();
+
   const [busy, setBusy] =
     useState(false);
 

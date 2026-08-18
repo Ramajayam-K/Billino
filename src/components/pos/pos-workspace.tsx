@@ -29,6 +29,7 @@ export function PosWorkspace({ data }: { data: PosInitialData }) {
   const [heldOpen, setHeldOpen] = useState(false);
   const [recentOpen, setRecentOpen] = useState(false);
   const [success, setSuccess] = useState<CompletedSale | null>(null);
+  const [stockRefreshKey, setStockRefreshKey] = useState(0);
   const [networkOnline, setNetworkOnline] = useState(true);
   const [isPending, startTransition] = useTransition();
 
@@ -98,7 +99,7 @@ export function PosWorkspace({ data }: { data: PosInitialData }) {
         </div>
 
         <div className="grid min-w-0 gap-3 xl:grid-cols-[330px_minmax(0,1fr)_260px] 2xl:grid-cols-[380px_minmax(0,1fr)_280px]">
-          <ProductBrowser initialProducts={data.products} categories={data.categories} onAdd={addProduct} />
+          <ProductBrowser initialProducts={data.products} categories={data.categories} onAdd={addProduct} refreshKey={stockRefreshKey} />
           <CartPanel customer={customer} items={items} invoiceDiscount={invoiceDiscount} notes={notes} role={data.role} onCustomer={() => setSelectCustomerOpen(true)} onQuickAdd={() => setQuickAddOpen(true)} onChangeItem={changeItem} onRemove={(index) => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))} onDiscount={setInvoiceDiscount} onNotes={setNotes} onClear={() => { if (!items.length) return; void confirm({ title: "Clear Current Bill?", description: "Remove every item from the current bill?", confirmLabel: "Clear Bill", tone: "warning" }).then((accepted) => { if (accepted) { setItems([]); setHeldInvoiceId(null); } }); }} />
           <div className="space-y-3"><BillSummary items={items} invoiceDiscount={invoiceDiscount} onPay={() => setPaymentOpen(true)} disabled={insufficient || !networkOnline} /><button type="button" disabled={!items.length || isPending} onClick={hold} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900"><Clock3 className="size-4" /> {isPending ? "Holding..." : heldInvoiceId ? "Update Held Bill" : "Hold Bill"}</button>{insufficient && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-[10px] text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"><AlertTriangle className="mb-1 size-4" /> Fix invalid or insufficient quantities before payment.</div>}</div>
         </div>
@@ -111,7 +112,7 @@ export function PosWorkspace({ data }: { data: PosInitialData }) {
       {quickAddOpen && <QuickAddCustomerDialog onClose={() => setQuickAddOpen(false)} onCreated={(created) => { setCustomer(created); addToast("Customer added successfully"); }} />}
       {heldOpen && <HeldBillsDialog onClose={() => setHeldOpen(false)} onResume={resume} />}
       {recentOpen && <RecentBillsDialog onClose={() => setRecentOpen(false)} />}
-      {paymentOpen && <PaymentDialog customer={customer} items={items} invoiceDiscount={invoiceDiscount} notes={notes} heldInvoiceId={heldInvoiceId} onClose={() => setPaymentOpen(false)} onSuccess={(sale) => { setPaymentOpen(false); setSuccess(sale); addToast("Invoice created successfully"); }} />}
+      {paymentOpen && <PaymentDialog customer={customer} items={items} invoiceDiscount={invoiceDiscount} notes={notes} heldInvoiceId={heldInvoiceId} onClose={() => setPaymentOpen(false)} onSuccess={(sale) => { setPaymentOpen(false); setSuccess(sale); setStockRefreshKey((value) => value + 1); addToast("Invoice created successfully"); }} />}
       {success && <SaleSuccessDialog sale={success} onNewSale={reset} />}
     </div>
   );

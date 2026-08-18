@@ -9,6 +9,8 @@ export type ShopRole =
 export type UserStatus = "active" | "inactive";
 export type AccessType = "password" | "invitation";
 
+export type PermissionAction = "view" | "create" | "update" | "delete";
+
 export type PermissionKey =
   | "dashboard"
   | "counters"
@@ -19,11 +21,18 @@ export type PermissionKey =
   | "expenses"
   | "profit"
   | "reports"
-  | "settings";
+  | "settings"
+  | "shops"
+  | "users"
+  | "branches";
 
 export interface PermissionValue {
   key: PermissionKey;
   enabled: boolean;
+  canView: boolean;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
 }
 
 export interface ShopContext {

@@ -17,6 +17,7 @@ import {
   setProductActiveAction,
 } from "@/services/products/mutations";
 import type { ProductListItem } from "@/types/product";
+import { FloatingActionMenu, floatingMenuDangerClass, floatingMenuItemClass } from "@/components/ui/floating-action-menu";
 import {
   ConfirmProductDialog,
   ProductEmptyState,
@@ -254,56 +255,18 @@ export function ProductTable({
                     />
                   </td>
 
-                  <td className="relative px-3 py-2.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setMenuId(menuId === product.id ? null : product.id)
-                      }
-                      className="grid size-8 place-items-center rounded-md border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                  <td className="px-3 py-2.5">
+                    <FloatingActionMenu
+                      open={menuId === product.id}
+                      onOpenChange={(open) => setMenuId(open ? product.id : null)}
+                      width={176}
+                      trigger={<button type="button" onClick={() => setMenuId(menuId === product.id ? null : product.id)} className="grid size-8 place-items-center rounded-md border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" aria-label={`Actions for ${product.name}`}><MoreVertical className="size-3.5" /></button>}
                     >
-                      <MoreVertical className="size-3.5" />
-                    </button>
-
-                    {menuId === product.id && (
-                      <div className="absolute right-10 top-8 z-30 w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                        <Link
-                          href={`/products/${product.id}`}
-                          className="flex items-center gap-2 rounded-md px-3 py-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
-                        >
-                          <Eye className="size-3.5" />
-                          View
-                        </Link>
-
-                        <Link
-                          href={`/products/${product.id}/edit`}
-                          className="flex items-center gap-2 rounded-md px-3 py-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
-                        >
-                          <Pencil className="size-3.5" />
-                          Edit
-                        </Link>
-
-                        <button
-                          type="button"
-                          disabled={pending}
-                          onClick={() => archive(product)}
-                          className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
-                        >
-                          <Archive className="size-3.5" />
-                          {product.is_active ? "Archive" : "Activate"}
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={pending}
-                          onClick={() => setDeleteTarget(product)}
-                          className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
-                        >
-                          <Trash2 className="size-3.5" />
-                          Delete
-                        </button>
-                      </div>
-                    )}
+                      <Link href={`/products/${product.id}`} onClick={() => setMenuId(null)} className={floatingMenuItemClass}><Eye className="size-3.5" />View</Link>
+                      <Link href={`/products/${product.id}/edit`} onClick={() => setMenuId(null)} className={floatingMenuItemClass}><Pencil className="size-3.5" />Edit</Link>
+                      <button type="button" disabled={pending} onClick={() => archive(product)} className={floatingMenuItemClass}><Archive className="size-3.5" />{product.is_active ? "Archive" : "Activate"}</button>
+                      <button type="button" disabled={pending} onClick={() => { setDeleteTarget(product); setMenuId(null); }} className={floatingMenuDangerClass}><Trash2 className="size-3.5" />Delete</button>
+                    </FloatingActionMenu>
                   </td>
                 </tr>
               );

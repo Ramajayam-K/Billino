@@ -161,7 +161,7 @@ export async function sendInvoiceWhatsAppAction(input: WhatsAppInvoiceInput): Pr
     console.error("WhatsApp invoice send failed", error);
     if (deliveryId) {
       try {
-        const { context } = await requireInvoiceContext("deliver"); const supabase = await createClient();
+        const context = await requireInvoiceContext("deliver"); const supabase = await createClient();
         await supabase.from("invoice_deliveries").update({ status: "failed", error_message: error instanceof Error ? error.message.slice(0, 500) : "Unknown provider error" }).eq("shop_id", context.shopId).eq("id", deliveryId);
       } catch (secondary) { console.error("Unable to mark WhatsApp delivery failed", secondary); }
     }

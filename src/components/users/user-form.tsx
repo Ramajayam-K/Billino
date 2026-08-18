@@ -8,7 +8,7 @@ import { useBillnivo } from "@/providers/billnivo-provider";
 import { permissionsForRole, USER_ROLES } from "@/validations/user-management";
 import type { ActionResult, ManagedUser, UserBranchOption, UserFormInput, UserPermissionValue, UserRole, UserShopOption } from "@/types/user-management";
 
-export function UserForm({ user, shops, branches, action }: { user?: ManagedUser; shops: UserShopOption[]; branches: UserBranchOption[]; action: (input: UserFormInput) => Promise<ActionResult> }) {
+export function UserForm({ user, shops, branches, action }: { user?: ManagedUser; shops: UserShopOption[]; branches: UserBranchOption[]; action: (input: UserFormInput) => Promise<ActionResult<unknown>> }) {
   const router = useRouter();
   const { addToast } = useBillnivo();
   const [pending, startTransition] = useTransition();

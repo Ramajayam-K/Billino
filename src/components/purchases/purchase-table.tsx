@@ -9,6 +9,7 @@ import Link from "next/link";
 import {
   useState,
 } from "react";
+import { FloatingActionMenu, floatingMenuItemClass } from "@/components/ui/floating-action-menu";
 import type {
   PurchaseListItem,
 } from "@/types/supplier-purchase";
@@ -153,45 +154,11 @@ export function PurchaseTable({
                   )}
                 </td>
 
-                <td className="relative px-3 py-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setMenuId(
-                        menuId ===
-                          purchase.id
-                          ? null
-                          : purchase.id,
-                      )
-                    }
-                    className="grid size-8 place-items-center rounded-md border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-                  >
-                    <MoreVertical className="size-3.5" />
-                  </button>
-
-                  {menuId ===
-                    purchase.id && (
-                    <div className="absolute right-10 top-9 z-30 w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                      <Link
-                        href={`/purchases/${purchase.id}`}
-                        className="flex items-center gap-2 rounded px-3 py-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
-                      >
-                        <Eye className="size-3.5" />
-                        View
-                      </Link>
-
-                      {purchase.status !==
-                        "cancelled" && (
-                        <Link
-                          href={`/purchases/${purchase.id}/edit`}
-                          className="flex items-center gap-2 rounded px-3 py-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
-                        >
-                          <Pencil className="size-3.5" />
-                          Edit
-                        </Link>
-                      )}
-                    </div>
-                  )}
+                <td className="px-3 py-3">
+                  <FloatingActionMenu open={menuId === purchase.id} onOpenChange={(open) => setMenuId(open ? purchase.id : null)} width={160} trigger={<button type="button" onClick={() => setMenuId(menuId === purchase.id ? null : purchase.id)} className="grid size-8 place-items-center rounded-md border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" aria-label={`Actions for purchase ${purchase.purchase_number}`}><MoreVertical className="size-3.5" /></button>}>
+                    <Link href={`/purchases/${purchase.id}`} onClick={() => setMenuId(null)} className={floatingMenuItemClass}><Eye className="size-3.5" />View</Link>
+                    {purchase.status !== "cancelled" && <Link href={`/purchases/${purchase.id}/edit`} onClick={() => setMenuId(null)} className={floatingMenuItemClass}><Pencil className="size-3.5" />Edit</Link>}
+                  </FloatingActionMenu>
                 </td>
               </tr>
             ),

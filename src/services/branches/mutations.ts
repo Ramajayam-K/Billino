@@ -146,3 +146,19 @@ export async function setMainBranchAction(id: string): Promise<BranchActionResul
     return { ok: false, message: friendlyError(error, "Unable to change the main branch. Please try again.") };
   }
 }
+
+
+export async function deleteBranchAction(id: string): Promise<BranchActionResult> {
+  try {
+    const { supabase } = await authorizeExistingBranch(id, "delete");
+    const { data: current, error: readError } = await supabase.from("branches").select("is_main").eq("id", id).single();
+    if (readError || !current) return { ok: false, message: "Branch could not be found." };
+    if (current.is_main) return { ok: false, message: "The main branch cannot be deleted. Set another branch as main first." };
+    const { error } = await supabase.from("branches").delete().eq("id", id);
+    if (error) return { ok: false, message: friendlyError(error, "Unable to delete branch. Remove dependent records or deactivate it instead.") };
+    revalidatePath("/branches");
+    return { ok: true, message: "Branch deleted successfully" };
+  } catch (error) {
+    return { ok: false, message: friendlyError(error, "Unable to delete branch.") };
+  }
+}

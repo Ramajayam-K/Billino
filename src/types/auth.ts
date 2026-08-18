@@ -6,22 +6,24 @@ export type AuthRole =
   | "inventory"
   | "accountant";
 
+export interface AuthPermission {
+  permissionKey: string;
+  enabled: boolean;
+  canView: boolean;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
+}
+
 export interface AuthIdentity {
   userId: string;
+  shopUserId: string;
   email: string;
   fullName: string;
-  role: string;
+  role: AuthRole;
   shopId: string;
   shopName: string;
   branchId: string | null;
   branchName: string | null;
-
-  permissions?: Array<{
-    permissionKey: string;
-    enabled: boolean;
-    canView: boolean;
-    canCreate: boolean;
-    canUpdate: boolean;
-    canDelete: boolean;
-  }>;
+  permissions?: AuthPermission[];
 }

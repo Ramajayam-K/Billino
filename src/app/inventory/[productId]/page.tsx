@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StockAdjustmentDrawer } from "@/components/inventory/stock-adjustment-drawer";
 import { StockLedgerTable } from "@/components/inventory/stock-ledger-table";
-import { StockStatusBadge, formatMoney, formatNumber } from "@/components/inventory/inventory-ui";
+import { StockStatusBadge } from "@/components/inventory/inventory-ui";
+import { formatMoney, formatNumber } from "@/lib/format";
 import { Card } from "@/components/ui/primitives";
 import { getInventoryProduct, getStockLedger } from "@/services/inventory/queries";
 

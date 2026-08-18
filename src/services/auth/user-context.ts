@@ -61,7 +61,7 @@ export async function getOptionalAuthIdentity(): Promise<AuthIdentity | null> {
   return {
     userId: user.id,
     shopUserId: data.id,
-    email: data.email ?? user.email ?? null,
+    email: data.email ?? user.email ?? "",
     fullName: data.full_name || user.email || "Billnivo User",
     role: data.role as AuthRole,
     shopId: data.shop_id,

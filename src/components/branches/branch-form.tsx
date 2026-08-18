@@ -3,7 +3,7 @@
 import { ArrowLeft, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState, useTransition } from "react";
-import { Switch } from "@/components/ui/primitives";
+import { Input as UiInput, Select, Switch } from "@/components/ui/primitives";
 import { useBillnivo } from "@/providers/billnivo-provider";
 import {
   createBranchAction,
@@ -29,7 +29,7 @@ const empty: BranchFormValues = {
   isActive: true,
 };
 
-function Input({
+function BranchInput({
   label,
   name,
   value,
@@ -55,7 +55,7 @@ function Input({
         {required && <span className="text-rose-500"> *</span>}
       </span>
 
-      <input
+      <UiInput
         type={type}
         value={value}
         onChange={(event) => onChange(name, event.target.value)}
@@ -181,21 +181,17 @@ export function BranchForm({
                   Shop <span className="text-rose-500">*</span>
                 </span>
 
-                <select
+                <Select
                   value={values.shopId}
                   onChange={(event) => set("shopId", event.target.value)}
-                  className={`h-10 w-full rounded-md border bg-white px-3 text-[10px] text-slate-800 outline-none transition hover:border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-slate-600 ${
-                    errors.shopId
-                      ? "border-rose-400 dark:border-rose-500"
-                      : "border-slate-200 dark:border-slate-700"
-                  }`}
+                  className={errors.shopId ? "h-10 border-rose-400 text-[11px] dark:border-rose-500" : "h-10 text-[11px]"}
                 >
                   {shops.map((shop) => (
                     <option key={shop.id} value={shop.id}>
                       {shop.name}
                     </option>
                   ))}
-                </select>
+                </Select>
 
                 {errors.shopId && (
                   <span className="mt-1 block text-[9px] text-rose-500">
@@ -204,7 +200,7 @@ export function BranchForm({
                 )}
               </label>
 
-              <Input
+              <BranchInput
                 label="Branch Name"
                 name="name"
                 value={values.name}
@@ -214,7 +210,7 @@ export function BranchForm({
                 placeholder="Chennai Main Branch"
               />
 
-              <Input
+              <BranchInput
                 label="Branch Code"
                 name="code"
                 value={values.code}
@@ -231,7 +227,7 @@ export function BranchForm({
             </h2>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <Input
+              <BranchInput
                 label="Mobile Number"
                 name="mobile"
                 value={values.mobile}
@@ -240,7 +236,7 @@ export function BranchForm({
                 placeholder="+91 98765 41230"
               />
 
-              <Input
+              <BranchInput
                 label="Email"
                 name="email"
                 value={values.email}
@@ -259,7 +255,7 @@ export function BranchForm({
 
             <div className="grid gap-4 md:grid-cols-3">
               <div className="md:col-span-3">
-                <Input
+                <BranchInput
                   label="Address"
                   name="address"
                   value={values.address}
@@ -269,7 +265,7 @@ export function BranchForm({
                 />
               </div>
 
-              <Input
+              <BranchInput
                 label="City"
                 name="city"
                 value={values.city}
@@ -278,7 +274,7 @@ export function BranchForm({
                 placeholder="Chennai"
               />
 
-              <Input
+              <BranchInput
                 label="State"
                 name="state"
                 value={values.state}
@@ -287,7 +283,7 @@ export function BranchForm({
                 placeholder="Tamil Nadu"
               />
 
-              <Input
+              <BranchInput
                 label="Postal Code"
                 name="postalCode"
                 value={values.postalCode}

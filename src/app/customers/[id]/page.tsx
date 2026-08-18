@@ -1,4 +1,5 @@
 import { CreditCard, FileText, Mail, MapPin, NotebookText, Phone, ReceiptText, UserRoundCheck, WalletCards } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/ui/primitives";
@@ -32,12 +33,12 @@ export default async function CustomerProfilePage({ params, searchParams }: Prop
         <div className="flex flex-col gap-2 xl:items-end"><div className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-center dark:border-slate-800 dark:bg-slate-900/70"><p className="text-[9px] text-slate-400">Outstanding Balance</p><p className="mt-0.5 text-base font-bold text-rose-600">{formatMoney(customer.outstanding)}</p><p className="text-[8px] text-slate-400">On Credit</p></div><CustomerProfileActions customerId={customer.id} customerName={customer.name} mobile={customer.mobile} active={customer.is_active} /></div>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[
-        ["Total Purchases", formatMoney(customer.total_purchases), `Across ${customer.invoice_count} invoices`, ReceiptText, "text-indigo-600 bg-indigo-50 dark:bg-indigo-500/10"],
-        ["Total Paid", formatMoney(customer.total_paid), "Received payments", WalletCards, "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10"],
-        ["Outstanding", formatMoney(customer.outstanding), "Customer receivable", CreditCard, "text-rose-600 bg-rose-50 dark:bg-rose-500/10"],
-        ["Invoices", String(customer.invoice_count), "Total invoices", FileText, "text-violet-600 bg-violet-50 dark:bg-violet-500/10"],
-      ].map(([label, value, note, Icon, tone]) => <Card key={String(label)} className="flex items-center gap-3 p-4"><span className={`grid size-9 place-items-center rounded-full ${tone}`}><Icon className="size-4" /></span><div><p className="text-[10px] text-slate-500">{label}</p><p className="mt-0.5 text-base font-semibold">{value}</p><p className="text-[9px] text-slate-400">{note}</p></div></Card>)}</div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{([
+        { label: "Total Purchases", value: formatMoney(customer.total_purchases), note: `Across ${customer.invoice_count} invoices`, Icon: ReceiptText, tone: "text-indigo-600 bg-indigo-50 dark:bg-indigo-500/10" },
+        { label: "Total Paid", value: formatMoney(customer.total_paid), note: "Received payments", Icon: WalletCards, tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10" },
+        { label: "Outstanding", value: formatMoney(customer.outstanding), note: "Customer receivable", Icon: CreditCard, tone: "text-rose-600 bg-rose-50 dark:bg-rose-500/10" },
+        { label: "Invoices", value: String(customer.invoice_count), note: "Total invoices", Icon: FileText, tone: "text-violet-600 bg-violet-50 dark:bg-violet-500/10" },
+      ] satisfies Array<{ label: string; value: string; note: string; Icon: LucideIcon; tone: string }>).map(({ label, value, note, Icon, tone }) => <Card key={label} className="flex items-center gap-3 p-4"><span className={`grid size-9 place-items-center rounded-full ${tone}`}><Icon className="size-4" /></span><div><p className="text-[10px] text-slate-500">{label}</p><p className="mt-0.5 text-base font-semibold">{value}</p><p className="text-[9px] text-slate-400">{note}</p></div></Card>)}</div>
 
       <div className="mt-4 flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-slate-800">{tabs.map((item) => <Link key={item.key} href={`/customers/${id}?tab=${item.key}`} className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-[10px] font-medium ${tab === item.key ? "border-indigo-600 text-indigo-600 dark:text-indigo-400" : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"}`}>{item.label}</Link>)}</div>
 

@@ -2,6 +2,15 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requireShopContext } from "@/services/products/auth";
 
+
+function relationName(value: unknown) {
+  if (Array.isArray(value)) {
+    const first = value[0] as { name?: string | null } | undefined;
+    return first?.name ?? "";
+  }
+  return (value as { name?: string | null } | null | undefined)?.name ?? "";
+}
+
 function csvCell(value: unknown) {
   const text =
     value === null || value === undefined ? "" : String(value);
@@ -70,17 +79,9 @@ export async function GET() {
     ];
 
     const rows = (data ?? []).map((product) => {
-      const category = Array.isArray(product.category)
-        ? product.category[0]?.name
-        : product.category?.name;
-
-      const brand = Array.isArray(product.brand)
-        ? product.brand[0]?.name
-        : product.brand?.name;
-
-      const unit = Array.isArray(product.unit)
-        ? product.unit[0]?.name
-        : product.unit?.name;
+      const category = relationName(product.category);
+      const brand = relationName(product.brand);
+      const unit = relationName(product.unit);
 
       return [
         product.name,

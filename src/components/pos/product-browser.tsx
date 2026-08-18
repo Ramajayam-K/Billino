@@ -11,10 +11,12 @@ export function ProductBrowser({
   initialProducts,
   categories,
   onAdd,
+  refreshKey = 0,
 }: {
   initialProducts: PosProduct[];
   categories: PosCategory[];
   onAdd: (product: PosProduct) => void;
+  refreshKey?: number;
 }) {
   const [products, setProducts] = useState(initialProducts);
   const [query, setQuery] = useState("");
@@ -47,7 +49,7 @@ export function ProductBrowser({
       });
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [query, category]);
+  }, [query, category, refreshKey]);
 
   const handleEnter = () => {
     const normalized = query.trim().toLowerCase();

@@ -3,6 +3,7 @@
 import { Building2, MoreVertical, Pencil, Power, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { FloatingActionMenu, floatingMenuDangerClass, floatingMenuItemClass } from "@/components/ui/floating-action-menu";
 import { ShopStatusBadge } from "@/components/shops/shop-ui";
 import { ShopStatusDialog } from "@/components/shops/shop-status-dialog";
 import type { ShopPermissions, ShopRecord, ShopStatus } from "@/types/shop";
@@ -36,9 +37,14 @@ export function ShopTable({ shops, permissions }: { shops: ShopRecord[]; permiss
                 <td className="px-3 py-3">{shop.currency}</td>
                 <td className="px-3 py-3">{shop.invoicePrefix}</td>
                 <td className="px-3 py-3"><ShopStatusBadge status={shop.status} /></td>
-                <td className="relative px-3 py-3 text-right">
-                  <button type="button" onClick={() => setMenuId(menuId === shop.id ? null : shop.id)} className="grid size-8 place-items-center rounded-md border border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800" aria-label={`Actions for ${shop.name}`}><MoreVertical className="size-3.5" /></button>
-                  {menuId === shop.id && <div className="absolute right-3 top-11 z-20 w-40 rounded-lg border border-slate-200 bg-white p-1.5 text-left shadow-xl dark:border-slate-700 dark:bg-slate-900"><Link href={`/shops/${shop.id}`} className="block rounded-md px-2.5 py-2 text-[10px] hover:bg-slate-100 dark:hover:bg-slate-800">View</Link>{permissions.canUpdate && <Link href={`/shops/${shop.id}/edit`} className="flex items-center gap-2 rounded-md px-2.5 py-2 text-[10px] hover:bg-slate-100 dark:hover:bg-slate-800"><Pencil className="size-3" />Edit</Link>}{permissions.canUpdate && shop.status !== "active" && <button type="button" onClick={() => { setStatusAction({ id: shop.id, status: "active" }); setMenuId(null); }} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-[10px] hover:bg-slate-100 dark:hover:bg-slate-800"><Power className="size-3" />Activate</button>}{permissions.canUpdate && shop.status !== "inactive" && <button type="button" onClick={() => { setStatusAction({ id: shop.id, status: "inactive" }); setMenuId(null); }} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-[10px] text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-500/10"><Power className="size-3" />Deactivate</button>}{permissions.canDelete && shop.status !== "suspended" && <button type="button" onClick={() => { setStatusAction({ id: shop.id, status: "suspended" }); setMenuId(null); }} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-[10px] text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"><ShieldAlert className="size-3" />Suspend</button>}</div>}
+                <td className="px-3 py-3 text-right">
+                  <FloatingActionMenu open={menuId === shop.id} onOpenChange={(open) => setMenuId(open ? shop.id : null)} width={176} trigger={<button type="button" onClick={() => setMenuId(menuId === shop.id ? null : shop.id)} className="grid size-8 place-items-center rounded-md border border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800" aria-label={`Actions for ${shop.name}`}><MoreVertical className="size-3.5" /></button>}>
+                    <Link href={`/shops/${shop.id}`} onClick={() => setMenuId(null)} className={floatingMenuItemClass}>View</Link>
+                    {permissions.canUpdate && <Link href={`/shops/${shop.id}/edit`} onClick={() => setMenuId(null)} className={floatingMenuItemClass}><Pencil className="size-3" />Edit</Link>}
+                    {permissions.canUpdate && shop.status !== "active" && <button type="button" onClick={() => { setStatusAction({ id: shop.id, status: "active" }); setMenuId(null); }} className={floatingMenuItemClass}><Power className="size-3" />Activate</button>}
+                    {permissions.canUpdate && shop.status !== "inactive" && <button type="button" onClick={() => { setStatusAction({ id: shop.id, status: "inactive" }); setMenuId(null); }} className={floatingMenuItemClass}><Power className="size-3" />Deactivate</button>}
+                    {permissions.canDelete && shop.status !== "suspended" && <button type="button" onClick={() => { setStatusAction({ id: shop.id, status: "suspended" }); setMenuId(null); }} className={floatingMenuDangerClass}><ShieldAlert className="size-3" />Suspend</button>}
+                  </FloatingActionMenu>
                 </td>
               </tr>
             ))}

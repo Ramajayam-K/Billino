@@ -27,8 +27,8 @@ import {
   Skeleton,
   StatusBadge,
 } from "@/components/ui/primitives";
-import { UserForm } from "@/components/users/user-form";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { FloatingActionMenu, floatingMenuDangerClass, floatingMenuItemClass } from "@/components/ui/floating-action-menu";
 import { useBillnivo } from "@/providers/billnivo-provider";
 import {
   BillnivoUser,
@@ -52,8 +52,6 @@ export function UsersPanel() {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("All");
   const [page, setPage] = useState(1);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [adding, setAdding] = useState(false);
   const [menuId, setMenuId] = useState<string | null>(
     null
   );
@@ -103,19 +101,6 @@ export function UsersPanel() {
       user.role === "Admin" ||
       user.role === "Owner"
   ).length;
-
-  const handleAdd = async (
-    values: UserFormValues
-  ) => {
-    setAdding(true);
-
-    try {
-      await addUser(values);
-      setDrawerOpen(false);
-    } finally {
-      setAdding(false);
-    }
-  };
 
   const handleDelete = async () => {
     if (!deleteTarget) {
@@ -224,13 +209,10 @@ export function UsersPanel() {
               </p>
             </div>
 
-            <Button
-              size="sm"
-              onClick={() => setDrawerOpen(true)}
-            >
+            <Link href="/users/add" className="inline-flex h-8 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3 text-xs font-medium text-white shadow-sm hover:from-indigo-700 hover:to-violet-700">
               <Plus className="size-3.5" />
               Add User
-            </Button>
+            </Link>
           </div>
 
           <div className="mb-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
@@ -376,16 +358,10 @@ export function UsersPanel() {
                           </p>
                           {!query &&
                             role === "All" && (
-                              <Button
-                                size="sm"
-                                className="mt-4"
-                                onClick={() =>
-                                  setDrawerOpen(true)
-                                }
-                              >
+                              <Link href="/users/add" className="mt-4 inline-flex h-8 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3 text-xs font-medium text-white shadow-sm">
                                 <Plus className="size-3" />
                                 Add User
-                              </Button>
+                              </Link>
                             )}
                         </div>
                       </td>
@@ -438,74 +414,14 @@ export function UsersPanel() {
                           {user.lastLogin}
                         </td>
 
-                        <td className="relative px-3 py-2.5">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setMenuId(
-                                menuId === user.id
-                                  ? null
-                                  : user.id
-                              )
-                            }
-                            className="grid size-7 place-items-center rounded-md border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-                            aria-label={`Actions for ${user.fullName}`}
-                          >
-                            <MoreVertical className="size-3" />
-                          </button>
-
-                          {menuId === user.id && (
-                            <div className="absolute right-8 top-8 z-20 w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                              <Link
-                                href={`/users/${user.id}`}
-                                className="block rounded px-2 py-2 text-[10px] hover:bg-slate-100 dark:hover:bg-slate-800"
-                              >
-                                View user
-                              </Link>
-
-                              <Link
-                                href={`/users/${user.id}/edit`}
-                                className="block rounded px-2 py-2 text-[10px] hover:bg-slate-100 dark:hover:bg-slate-800"
-                              >
-                                Edit user
-                              </Link>
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleToggle(user.id)
-                                }
-                                className="block w-full rounded px-2 py-2 text-left text-[10px] hover:bg-slate-100 dark:hover:bg-slate-800"
-                              >
-                                {user.status === "Active"
-                                  ? "Deactivate user"
-                                  : "Activate user"}
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleReset(user.id)
-                                }
-                                className="block w-full rounded px-2 py-2 text-left text-[10px] hover:bg-slate-100 dark:hover:bg-slate-800"
-                              >
-                                Reset password
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setDeleteTarget(user)
-                                }
-                                disabled={
-                                  user.role === "Owner"
-                                }
-                                className="block w-full rounded px-2 py-2 text-left text-[10px] text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-rose-500/10"
-                              >
-                                Delete user
-                              </button>
-                            </div>
-                          )}
+                        <td className="px-3 py-2.5">
+                          <FloatingActionMenu open={menuId === user.id} onOpenChange={(open) => setMenuId(open ? user.id : null)} width={180} trigger={<button type="button" onClick={() => setMenuId(menuId === user.id ? null : user.id)} className="grid size-7 place-items-center rounded-md border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" aria-label={`Actions for ${user.fullName}`}><MoreVertical className="size-3" /></button>}>
+                            <Link href={`/users/${user.id}`} onClick={() => setMenuId(null)} className={floatingMenuItemClass}>View user</Link>
+                            <Link href={`/users/${user.id}/edit`} onClick={() => setMenuId(null)} className={floatingMenuItemClass}>Edit user</Link>
+                            <button type="button" onClick={() => { handleToggle(user.id); setMenuId(null); }} className={floatingMenuItemClass}>{user.status === "Active" ? "Deactivate user" : "Activate user"}</button>
+                            <button type="button" onClick={() => { handleReset(user.id); setMenuId(null); }} className={floatingMenuItemClass}>Reset password</button>
+                            <button type="button" onClick={() => { setDeleteTarget(user); setMenuId(null); }} disabled={user.role === "Owner"} className={floatingMenuDangerClass}>Delete user</button>
+                          </FloatingActionMenu>
                         </td>
                       </tr>
                     ))
@@ -586,44 +502,6 @@ export function UsersPanel() {
         </div>
       </section>
 
-      {drawerOpen && (
-        <>
-          <button
-            type="button"
-            className="fixed inset-0 z-50 bg-slate-950/20 backdrop-blur-[1px]"
-            onClick={() => setDrawerOpen(false)}
-            aria-label="Close add user"
-          />
-
-          <aside className="fixed inset-y-0 right-0 z-[60] flex w-full max-w-[360px] flex-col border-l border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#081722]">
-            <div className="flex h-16 shrink-0 items-start justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-              <div>
-                <h2 className="text-sm font-semibold">
-                  Add User
-                </h2>
-                <p className="mt-0.5 text-[10px] text-slate-400">
-                  Create a new user and set permissions.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                className="grid size-7 place-items-center rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <UserForm
-              submitLabel="Create User"
-              submitting={adding}
-              onSubmit={handleAdd}
-              onCancel={() => setDrawerOpen(false)}
-            />
-          </aside>
-        </>
-      )}
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

@@ -14,6 +14,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { FloatingActionMenu, floatingMenuDangerClass, floatingMenuItemClass } from "@/components/ui/floating-action-menu";
 import type {
   SupplierSummary,
 } from "@/types/supplier-purchase";
@@ -203,55 +204,12 @@ export function SupplierTable({
                     />
                   </td>
 
-                  <td className="relative px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setMenuId(
-                          menuId ===
-                            supplier.id
-                            ? null
-                            : supplier.id,
-                        )
-                      }
-                      className="grid size-8 place-items-center rounded-md border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-                    >
-                      <MoreVertical className="size-3.5" />
-                    </button>
-
-                    {menuId ===
-                      supplier.id && (
-                      <div className="absolute right-12 top-8 z-30 w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                        <Link
-                          href={`/suppliers/${supplier.id}`}
-                          className="flex items-center gap-2 rounded px-3 py-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
-                        >
-                          <Eye className="size-3.5" />
-                          View
-                        </Link>
-
-                        <Link
-                          href={`/suppliers/${supplier.id}/edit`}
-                          className="flex items-center gap-2 rounded px-3 py-2 text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
-                        >
-                          <Pencil className="size-3.5" />
-                          Edit
-                        </Link>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDeleteTarget(
-                              supplier,
-                            )
-                          }
-                          className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10"
-                        >
-                          <Trash2 className="size-3.5" />
-                          Delete / Archive
-                        </button>
-                      </div>
-                    )}
+                  <td className="px-4 py-3">
+                    <FloatingActionMenu open={menuId === supplier.id} onOpenChange={(open) => setMenuId(open ? supplier.id : null)} width={176} trigger={<button type="button" onClick={() => setMenuId(menuId === supplier.id ? null : supplier.id)} className="grid size-8 place-items-center rounded-md border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800" aria-label={`Actions for ${supplier.name}`}><MoreVertical className="size-3.5" /></button>}>
+                      <Link href={`/suppliers/${supplier.id}`} onClick={() => setMenuId(null)} className={floatingMenuItemClass}><Eye className="size-3.5" />View</Link>
+                      <Link href={`/suppliers/${supplier.id}/edit`} onClick={() => setMenuId(null)} className={floatingMenuItemClass}><Pencil className="size-3.5" />Edit</Link>
+                      <button type="button" onClick={() => { setDeleteTarget(supplier); setMenuId(null); }} className={floatingMenuDangerClass}><Trash2 className="size-3.5" />Delete / Archive</button>
+                    </FloatingActionMenu>
                   </td>
                 </tr>
               ),
